@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetGuard - ป้องกันและรักษาระบบเครือข่าย</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--pri:#22c55e;--acc:#38bdf8;--txt:#e2e8f0;--mut:#94a3b8;--bad:#ef4444;--warn:#f59e0b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+  header{background:linear-gradient(135deg,#0f172a,#064e3b);padding:28px 20px;text-align:center;border-bottom:1px solid var(--line)}
+  header h1{font-size:2rem}
+  header h1 span{color:var(--pri)}
+  header p{color:var(--mut)}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px;background:#0f172a;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line)}
+  nav button{background:transparent;border:1px solid var(--line);color:var(--txt);padding:8px 16px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.95rem}
+  nav button.active,nav button:hover{background:var(--pri);color:#04130a;border-color:var(--pri)}
+  main{max-width:1100px;margin:auto;padding:24px 16px}
+  section{display:none;animation:fade .3s}
+  section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+  h2{margin-bottom:16px;color:var(--acc)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:.2s}
+  .card:hover{transform:translateY(-4px);border-color:var(--pri)}
+  .card .ico{font-size:2rem}
+  .card h3{margin:6px 0}
+  .card p{color:var(--mut);font-size:.92rem}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .modal.show{display:flex}
+  .modal-box{background:var(--card);border:1px solid var(--pri);border-radius:14px;max-width:600px;width:100%;padding:24px;max-height:85vh;overflow:auto}
+  .modal-box ul{padding-left:20px;margin-top:10px}
+  .btn{background:var(--pri);color:#04130a;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:600;margin-top:14px}
+  .btn.sec{background:var(--line);color:var(--txt)}
+  .progress{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 20px}
+  .bar{height:100%;width:0;background:var(--pri);transition:.4s}
+  .check-item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:12px 14px;border-radius:10px;margin-bottom:8px;cursor:pointer}
+  .check-item input{width:20px;height:20px;accent-color:var(--pri);margin-top:3px}
+  .check-item.done{border-color:var(--pri);opacity:.75}
+  .tag{font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--acc);margin-left:6px}
+  input[type=password],input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0f172a;color:var(--txt);font-size:1rem;font-family:inherit}
+  .pw-row{display:flex;gap:8px}
+  .rules li{list-style:none;padding:4px 0}
+  .ok{color:var(--pri)}.no{color:var(--mut)}
+  .quiz-opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:12px;border-radius:8px;margin:6px 0;cursor:pointer;font-family:inherit;font-size:1rem}
+  .quiz-opt:hover:not(:disabled){border-color:var(--acc)}
+  .quiz-opt.correct{background:#14532d;border-color:var(--pri)}
+  .quiz-opt.wrong{background:#7f1d1d;border-color:var(--bad)}
+  .explain{margin-top:10px;padding:10px;border-left:4px solid var(--acc);background:#0f172a;border-radius:6px;display:none}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+  th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#0f172a;color:var(--acc)}
+  footer{text-align:center;color:var(--mut);padding:24px;font-size:.85rem}
+  @media(max-width:600px){header h1{font-size:1.6rem}nav button{padding:6px 12px;font-size:.85rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛡️ Net<span>Guard</span></h1>
+  <p>ศูนย์รวมความรู้การป้องกันและบำรุงรักษาระบบเครือข่ายคอมพิวเตอร์</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="learn">📚 ความรู้</button>
+  <button data-tab="checklist">✅ เช็กลิสต์</button>
+  <button data-tab="password">🔑 ตรวจรหัสผ่าน</button>
+  <button data-tab="quiz">🧠 แบบทดสอบ</button>
+  <button data-tab="maintain">🛠️ ตารางบำรุงรักษา</button>
+</nav>
+
+<main>
+  <!-- ความรู้ -->
+  <section id="learn" class="active">
+    <h2>หัวข้อสำคัญด้านความปลอดภัยเครือข่าย</h2>
+    <div class="grid" id="topicGrid"></div>
+  </section>
+
+  <!-- เช็กลิสต์ -->
+  <section id="checklist">
+    <h2>เช็กลิสต์ความปลอดภัยเครือข่าย</h2>
+    <p>คะแนนความปลอดภัย: <b id="score">0%</b> <span id="level"></span></p>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div id="checkList"></div>
+    <button class="btn sec" onclick="resetChecklist()">รีเซ็ตเช็กลิสต์</button>
+  </section>
+
+  <!-- รหัสผ่าน -->
+  <section id="password">
+    <h2>ตรวจสอบความแข็งแรงของรหัสผ่าน</h2>
+    <p style="color:var(--mut);margin-bottom:10px">* ตรวจในเบราว์เซอร์ของคุณเท่านั้น ไม่ส่งข้อมูลไปที่ใด</p>
+    <div class="pw-row">
+      <input type="password" id="pw" placeholder="พิมพ์รหัสผ่านเพื่อทดสอบ...">
+      <button class="btn sec" style="margin:0" onclick="togglePw()">👁️</button>
+    </div>
+    <div class="progress"><div class="bar" id="pwBar"></div></div>
+    <p>ระดับ: <b id="pwLevel">-</b></p>
+    <ul class="rules" id="pwRules"></ul>
+    <button class="btn" onclick="genPw()">🎲 สร้างรหัสผ่านที่แข็งแรง</button>
+    <p id="genOut" style="margin-top:10px;font-family:monospace;font-size:1.1rem;color:var(--pri)"></p>
+  </section>
+
+  <!-- แบบทดสอบ -->
+  <section id="quiz">
+    <h2>แบบทดสอบความรู้</h2>
+    <div id="quizBox"></div>
+  </section>
+
+  <!-- บำรุงรักษา -->
+  <section id="maintain">
+    <h2>ตารางการบำรุงรักษาระบบเครือข่าย</h2>
+    <table>
+      <thead><tr><th>ความถี่</th><th>งานที่ต้องทำ</th></tr></thead>
+      <tbody>
+        <tr><td><b>รายวัน</b></td><td>ตรวจ Log ของ Firewall/IDS • ตรวจสถานะการสำรองข้อมูล • มอนิเตอร์ Bandwidth และ Uptime</td></tr>
+        <tr><td><b>รายสัปดาห์</b></td><td>อัปเดต Antivirus Signature • ตรวจบัญชีผู้ใช้ที่ผิดปกติ • ทดสอบการกู้คืนไฟล์ตัวอย่าง</td></tr>
+        <tr><td><b>รายเดือน</b></td><td>ติดตั้ง Patch ระบบปฏิบัติการ/Firmware • สแกนช่องโหว่ (Vulnerability Scan) • ทบทวนกฎ Firewall</td></tr>
+        <tr><td><b>รายไตรมาส</b></td><td>ทบทวนสิทธิ์การเข้าถึง (Access Review) • อบรมพนักงานเรื่อง Phishing • ตรวจสอบอุปกรณ์ฮาร์ดแวร์</td></tr>
+        <tr><td><b>รายปี</b></td><td>ทดสอบเจาะระบบ (Penetration Test) • ซ้อมแผนกู้คืนระบบ (DR Drill) • ปรับปรุงนโยบายความปลอดภัย</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<footer>NetGuard © <span id="year"></span> • เพื่อการศึกษาด้านความปลอดภัยเครือข่าย</footer>
+
+<script>
+// ===== ปีปัจจุบันใน Footer =====
+document.getElementById('year').textContent=new Date().getFullYear();
+
+// ===== Tabs =====
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+  };
+});
+
+// ===== Topics =====
+const topics=[
+  {ico:'🧱',t:'Firewall',d:'กำแพงกั้นการรับส่งข้อมูลระหว่างเครือข่าย',
+   more:['กำหนดกฎแบบ Default Deny: ปิดทุกพอร์ตก่อน แล้วเปิดเฉพาะที่จำเป็น','แยกโซน DMZ สำหรับเซิร์ฟเวอร์ที่เปิดสู่สาธารณะ','ทบทวนกฎเป็นประจำ และลบกฎที่ไม่ได้ใช้','ใช้ Next-Gen Firewall เพื่อตรวจถึงระดับแอปพลิเคชัน']},
+  {ico:'🦠',t:'Antivirus / EDR',d:'ตรวจจับและกำจัดมัลแวร์บนเครื่องปลายทาง',
+   more:['ติดตั้งในทุก Endpoint และอัปเดต Signature อัตโนมัติ','ใช้ EDR เพื่อตรวจพฤติกรรมผิดปกติ','ตั้งค่าสแกนตามกำหนดเวลา','ห้ามผู้ใช้ทั่วไปปิดการทำงานของโปรแกรม']},
+  {ico:'🩹',t:'Patch Management',d:'อัปเดตซอฟต์แวร์เพื่อปิดช่องโหว่',
+   more:['ทำบัญชีรายการซอฟต์แวร์และอุปกรณ์ทั้งหมด','ทดสอบ Patch บนเครื่องทดสอบก่อนใช้งานจริง','จัดลำดับความสำคัญตามคะแนน CVSS','อย่าลืมอัปเดต Firmware ของ Router และ Switch ด้วย']},
+  {ico:'💾',t:'Backup 3-2-1',d:'สำรองข้อมูลเพื่อรับมือ Ransomware',
+   more:['เก็บสำเนาไว้ 3 ชุด','ใช้สื่อจัดเก็บ 2 ประเภท','เก็บไว้นอกสถานที่ 1 ชุด (Offsite/Offline)','ทดสอบการกู้คืนอย่างสม่ำเสมอ']},
+  {ico:'🔐',t:'Access Control',d:'ควบคุมสิทธิ์การเข้าถึงทรัพยากร',
+   more:['ใช้หลัก Least Privilege: ให้สิทธิ์เท่าที่จำเป็น','เปิดใช้ MFA (ยืนยันตัวตนหลายปัจจัย)','ปิดบัญชีของพนักงานที่ลาออกทันที','แยกบัญชี Admin ออกจากบัญชีใช้งานทั่วไป']},
+  {ico:'🌐',t:'VPN & การเข้ารหัส',d:'ปกป้องข้อมูลระหว่างการรับส่ง',
+   more:['ใช้ VPN เมื่อเชื่อมต่อจากภายนอก','ใช้ HTTPS/TLS 1.2 ขึ้นไป','Wi-Fi ใช้ WPA3 หรืออย่างน้อย WPA2-AES','ปิดโปรโตคอลเก่า เช่น Telnet, FTP, SMBv1']},
+  {ico:'📡',t:'IDS / IPS & Monitoring',d:'ตรวจจับและป้องกันการบุกรุก',
+   more:['ติดตั้ง IDS/IPS ที่จุดเชื่อมต่อสำคัญ','รวม Log ไว้ที่ SIEM','ตั้งการแจ้งเตือนเมื่อพบพฤติกรรมผิดปกติ','มอนิเตอร์ด้วยเครื่องมือ เช่น Zabbix, PRTG']},
+  {ico:'🧩',t:'Network Segmentation',d:'แบ่งเครือข่ายเพื่อจำกัดความเสียหาย',
+   more:['แยก VLAN ตามแผนกหรือประเภทอุปกรณ์','แยก Guest Wi-Fi และอุปกรณ์ IoT ออกจากเครือข่ายหลัก','ควบคุมการสื่อสารข้าม VLAN ด้วย ACL','แนวคิด Zero Trust: ไม่เชื่อใจโดยอัตโนมัติ']}
+];
+const grid=document.getElementById('topicGrid');
+grid.innerHTML=topics.map((x,i)=>
+  `<div class="card" onclick="openTopic(${i})"><div class="ico">${x.ico}</div><h3>${x.t}</h3><p>${x.d}</p></div>`
+).join('');
+function openTopic(i){
+  const x=topics[i];
+  document.getElementById('modalBox').innerHTML=`<h2>${x.ico} ${x.t}</h2><p>${x.d}</p><ul>${x.more.map(m=>`<li>${m}</li>`).join('')}</ul><button class="btn" onclick="closeModal()">ปิด</button>`;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// ===== Checklist =====
+const checks=[
+  ['เปิดใช้งาน Firewall และตั้งกฎแบบ Default Deny','ป้องกัน'],
+  ['เปลี่ยนรหัสผ่านเริ่มต้น (Default) ของ Router และอุปกรณ์ทั้งหมด','ป้องกัน'],
+  ['เปิดใช้ MFA สำหรับบัญชีสำคัญ','ป้องกัน'],
+  ['ติดตั้ง Antivirus/EDR ทุกเครื่อง','ป้องกัน'],
+  ['ใช้ Wi-Fi แบบ WPA2/WPA3 และปิด WPS','ป้องกัน'],
+  ['แยก VLAN สำหรับ Guest และ IoT','ป้องกัน'],
+  ['อัปเดต OS และ Firmware ล่าสุด','บำรุงรักษา'],
+  ['สำรองข้อมูลตามหลัก 3-2-1','บำรุงรักษา'],
+  ['ทดสอบการกู้คืนข้อมูลในรอบ 3 เดือนที่ผ่านมา','บำรุงรักษา'],
+  ['ตรวจสอบ Log อย่างสม่ำเสมอ','บำรุงรักษา'],
+  ['มีแผนรับมือเหตุการณ์ (Incident Response Plan)','บำรุงรักษา'],
+  ['อบรมพนักงานเรื่อง Phishing','บำรุงรักษา']
+];
+let state=JSON.parse(localStorage.getItem('ng_checks')||'[]');
+function renderChecks(){
+  document.getElementById('checkList').innerHTML=checks.map((c,i)=>{
+    const done=state.includes(i);
+    return `<label class="check-item ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="toggleCheck(${i})"><span>${c[0]}<span class="tag">${c[1]}</span></span></label>`;
+  }).join('');
+  const pct=Math.round(state.length/checks.length*100);
+  document.getElementById('score').textContent=pct+'%';
+  const bar=document.getElementById('bar');
+  bar.style.width=pct+'%';
+  bar.style.background=pct<40?'var(--bad)':pct<75?'var(--warn)':'var(--pri)';
+  document.getElementById('level').textContent=pct<40?'🔴 เสี่ยงสูง':pct<75?'🟠 ปานกลาง':'🟢 ปลอดภัยดี';
+}
+function toggleCheck(i){
+  state=state.includes(i)?state.filter(x=>x!==i):[...state,i];
+  localStorage.setItem('ng_checks',JSON.stringify(state));
+  renderChecks();
+}
+function resetChecklist(){state=[];localStorage.removeItem('ng_checks');renderChecks()}
+renderChecks();
+
+// ===== Password =====
+const pw=document.getElementById('pw');
+const rules=[
+  [p=>p.length>=12,'ยาวอย่างน้อย 12 ตัวอักษร'],
+  [p=>/[a-z]/.test(p),'มีตัวพิมพ์เล็ก (a-z)'],
+  [p=>/[A-Z]/.test(p),'มีตัวพิมพ์ใหญ่ (A-Z)'],
+  [p=>/\d/.test(p),'มีตัวเลข (0-9)'],
+  [p=>/[^A-Za-z0-9]/.test(p),'มีอักขระพิเศษ (!@#$...)'],
+  [p=>p.length>0&&!/(password|1234|qwerty|admin|abc)/i.test(p),'ไม่มีคำที่เดาง่าย']
+];
+function checkPw(){
+  const p=pw.value;
+  let s=0;
+  document.getElementById('pwRules').innerHTML=rules.map(([f,t])=>{
+    const ok=f(p);if(ok)s++;
+    return `<li class="${ok?'ok':'no'}">${ok?'✔':'✖'} ${t}</li>`;
+  }).join('');
+  const pct=p?s/rules.length*100:0;
+  const bar=document.getElementById('pwBar');
+  bar.style.width=pct+'%';
+  bar.style.background=pct<50?'var(--bad)':pct<85?'var(--warn)':'var(--pri)';
+  document.getElementById('pwLevel').textContent=!p?'-':pct<50?'อ่อน':pct<85?'ปานกลาง':'แข็งแรง 💪';
+}
+pw.oninput=checkPw;
+checkPw();
+function togglePw(){pw.type=pw.type==='password'?'text':'password'}
+function genPw(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*-_+=';
+  const arr=new Uint32Array(16);
+  crypto.getRandomValues(arr);
+  document.getElementById('genOut').textContent=[...arr].map(n=>c[n%c.length]).join('');
+}
+
+// ===== Quiz =====
+const quiz=[
+  {q:'หลักการสำรองข้อมูล 3-2-1 หมายถึงอะไร?',o:['3 เครื่อง 2 ผู้ใช้ 1 เซิร์ฟเวอร์','3 สำเนา 2 สื่อจัดเก็บ 1 ชุดนอกสถานที่','สำรอง 3 วัน 2 สัปดาห์ 1 เดือน','3 รหัสผ่าน 2 ปัจจัย 1 บัญชี'],a:1,e:'เก็บข้อมูล 3 สำเนา บนสื่อ 2 ประเภท และเก็บไว้นอกสถานที่ 1 ชุด'},
+  {q:'อุปกรณ์ใดทำหน้าที่กรองการรับส่งข้อมูลตามกฎที่กำหนด?',o:['Switch','Hub','Firewall','Repeater'],a:2,e:'Firewall ตรวจและกรองแพ็กเก็ตตามกฎที่ผู้ดูแลกำหนด'},
+  {q:'MFA ช่วยเรื่องใดมากที่สุด?',o:['เพิ่มความเร็วอินเทอร์เน็ต','ป้องกันการเข้าบัญชีแม้รหัสผ่านรั่ว','ลดขนาดไฟล์','สำรองข้อมูลอัตโนมัติ'],a:1,e:'MFA ต้องใช้ปัจจัยยืนยันเพิ่ม แม้คนร้ายได้รหัสผ่านไปก็ยังเข้าบัญชีได้ยาก'},
+  {q:'หลักการ Least Privilege คืออะไร?',o:['ให้ทุกคนเป็น Admin','ให้สิทธิ์เท่าที่จำเป็นต่องาน','ไม่ให้ใครเข้าระบบ','ให้สิทธิ์ตามอายุงาน'],a:1,e:'ให้สิทธิ์น้อยที่สุดเท่าที่จำเป็น เพื่อลดความเสียหายหากบัญชีถูกเจาะ'},
+  {q:'โปรโตคอลใดไม่ปลอดภัย ควรปิดใช้งาน?',o:['SSH','HTTPS','Telnet','SFTP'],a:2,e:'Telnet ส่งข้อมูลรวมถึงรหัสผ่านแบบไม่เข้ารหัส ควรใช้ SSH แทน'},
+  {q:'การแบ่ง VLAN มีประโยชน์ด้านความปลอดภัยอย่างไร?',o:['ทำให้ไวรัสหายไป','จำกัดการแพร่กระจายของภัยคุกคาม','เพิ่มพื้นที่ฮาร์ดดิสก์','ไม่ต้องใช้รหัสผ่าน'],a:1,e:'Segmentation ช่วยจำกัดขอบเขต หากส่วนหนึ่งถูกโจมตีจะไม่ลามไปทั้งเครือข่าย'},
+  {q:'IDS ต่างจาก IPS อย่างไร?',o:['IDS ตรวจจับและแจ้งเตือน, IPS ตรวจจับและบล็อกได้','เหมือนกันทุกประการ','IDS ใช้กับ Wi-Fi เท่านั้น','IPS ใช้สำรองข้อมูล'],a:0,e:'IDS = Detection (แจ้งเตือน), IPS = Prevention (ตัดการเชื่อมต่อได้ทันที)'},
+  {q:'การตั้งค่า Wi-Fi ที่ปลอดภัยที่สุดคือ?',o:['WEP','Open','WPA3','WPA (TKIP)'],a:2,e:'WPA3 เป็นมาตรฐานล่าสุดและปลอดภัยที่สุด ส่วน WEP ถูกเจาะได้ง่ายมาก'}
+];
+let qi=0,qs=0;
+function renderQuiz(){
+  const box=document.getElementById('quizBox');
+  if(qi>=quiz.length){
+    const pct=Math.round(qs/quiz.length*100);
+    box.innerHTML=`<div class="card" style="cursor:default;text-align:center"><div class="ico">${pct>=75?'🏆':pct>=50?'👍':'📖'}</div><h3>คะแนนของคุณ ${qs}/${quiz.length} (${pct}%)</h3><p>${pct>=75?'ยอดเยี่ยม! คุณมีความรู้ด้านความปลอดภัยดีมาก':'ลองทบทวนหัวข้อในแท็บความรู้อีกครั้งนะ'}</p><button class="btn" onclick="restartQuiz()">ทำใหม่อีกครั้ง</button></div>`;
+    return;
+  }
+  const q=quiz[qi];
+  box.innerHTML=`<p style="color:var(--mut)">ข้อ ${qi+1}/${quiz.length} • คะแนน ${qs}</p>
+  <h3 style="margin:8px 0">${q.q}</h3>
+  ${q.o.map((o,i)=>`<button class="quiz-opt" onclick="answer(${i})">${o}</button>`).join('')}
+  <div class="explain" id="exp">💡 ${q.e}</div>
+  <button class="btn" id="nextBtn" style="display:none" onclick="nextQuestion()">ข้อต่อไป ➜</button>`;
+}
+function answer(i){
+  const q=quiz[qi];
+  document.querySelectorAll('.quiz-opt').forEach((b,k)=>{
+    b.disabled=true;
+    if(k===q.a)b.classList.add('correct');
+    else if(k===i)b.classList.add('wrong');
+  });
+  if(i===q.a)qs++;
+  document.getElementById('exp').style.display='block';
+  document.getElementById('nextBtn').style.display='inline-block';
+}
+function nextQuestion(){qi++;renderQuiz()}
+function restartQuiz(){qi=0;qs=0;renderQuiz()}
+renderQuiz();
+</script>
+</body>
+</html>
